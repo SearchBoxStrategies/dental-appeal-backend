@@ -12,6 +12,7 @@ import claimsRouter from './routes/claims';
 import appealsRouter from './routes/appeals';
 import billingRouter from './routes/billing';
 import webhookRouter from './routes/webhook';
+import { refuseWhileClosed } from './middleware/siteClosed';
 import cdtCodesRouter from './routes/cdtCodes';
 import documentRouter from './routes/documents';
 import userRouter from './routes/user';
@@ -72,6 +73,9 @@ app.get('/api/affiliate/track/:code', trackLimiter);
 // emails people, so limit that too.
 app.use('/api/team/invites/accept', authLimiter);
 app.post('/api/team/invites', rateLimit({ name: 'team-invite', windowMs: 60 * 60_000, max: 20 }));
+
+// Closed to new customers unless SITE_OPEN=on
+app.post(['/api/auth/register', '/api/affiliate/signup', '/api/billing/checkout'], refuseWhileClosed);
 
 // Register all API routes
 app.use('/api/auth', authRouter);
